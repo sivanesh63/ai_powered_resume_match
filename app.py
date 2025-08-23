@@ -16,6 +16,7 @@ from utils.ner_utils import SkillExtractor
 from utils.embedding_utils import EmbeddingGenerator
 from utils.visualization import ResumeVisualizer
 from utils.resume_builder import ResumeBuilder
+from utils.resume_builder_integration import create_enhanced_tab5
 from utils.logger import (
     setup_logger, get_logger, log_workflow_start, log_workflow_end,
     log_user_action, log_system_info, cleanup_old_logs
@@ -1051,135 +1052,136 @@ def main():
                      st.info("📊 Workflow processing completed")
     
     with tab5:
-        st.markdown('<h2 class="section-header">Resume Builder</h2>', unsafe_allow_html=True)
+        create_enhanced_tab5()
+        # st.markdown('<h2 class="section-header">Resume Builder</h2>', unsafe_allow_html=True)
         
-        # Resume builder mode selection
-        builder_mode = st.radio(
-            "Choose your resume building mode:",
-            ["Create New Resume", "Load Template", "Import from JSON"]
-        )
+        # # Resume builder mode selection
+        # builder_mode = st.radio(
+        #     "Choose your resume building mode:",
+        #     ["Create New Resume", "Load Template", "Import from JSON"]
+        # )
         
-        if builder_mode == "Create New Resume":
-            # Create the resume form
-            resume_data = resume_builder.create_resume_form()
+        # if builder_mode == "Create New Resume":
+        #     # Create the resume form
+        #     resume_data = resume_builder.create_resume_form()
             
-            # Preview and generate buttons
-            col1, col2, col3 = st.columns(3)
+        #     # Preview and generate buttons
+        #     col1, col2, col3 = st.columns(3)
             
-            with col1:
-                if st.button("👁️ Preview Resume", type="primary"):
-                    if resume_data.get('name') and resume_data.get('email'):
-                        resume_builder.preview_resume(resume_data)
-                    else:
-                        st.error("Please fill in at least your name and email to preview.")
+        #     with col1:
+        #         if st.button("👁️ Preview Resume", type="primary"):
+        #             if resume_data.get('name') and resume_data.get('email'):
+        #                 resume_builder.preview_resume(resume_data)
+        #             else:
+        #                 st.error("Please fill in at least your name and email to preview.")
             
-            with col2:
-                if st.button("📄 Generate PDF", type="primary"):
-                    if resume_data.get('name') and resume_data.get('email'):
-                        try:
-                            pdf_content = resume_builder.generate_pdf(resume_data)
-                            filename = f"{resume_data['name'].replace(' ', '_')}_resume.pdf"
+        #     with col2:
+        #         if st.button("📄 Generate PDF", type="primary"):
+        #             if resume_data.get('name') and resume_data.get('email'):
+        #                 try:
+        #                     pdf_content = resume_builder.generate_pdf(resume_data)
+        #                     filename = f"{resume_data['name'].replace(' ', '_')}_resume.pdf"
                             
-                            # Create download link
-                            download_link = resume_builder.get_pdf_download_link(pdf_content, filename)
-                            st.markdown(download_link, unsafe_allow_html=True)
+        #                     # Create download link
+        #                     download_link = resume_builder.get_pdf_download_link(pdf_content, filename)
+        #                     st.markdown(download_link, unsafe_allow_html=True)
                             
-                            st.success(f"✅ PDF generated successfully! Click the link above to download.")
-                        except Exception as e:
-                            st.error(f"❌ Error generating PDF: {str(e)}")
-                    else:
-                        st.error("Please fill in at least your name and email to generate PDF.")
+        #                     st.success(f"✅ PDF generated successfully! Click the link above to download.")
+        #                 except Exception as e:
+        #                     st.error(f"❌ Error generating PDF: {str(e)}")
+        #             else:
+        #                 st.error("Please fill in at least your name and email to generate PDF.")
             
-            with col3:
-                if st.button("💾 Save as JSON"):
-                    if resume_data.get('name'):
-                        # Convert dates to strings for JSON serialization
-                        json_data = resume_data.copy()
-                        for exp in json_data.get('experience', []):
-                            if exp.get('start_date'):
-                                exp['start_date'] = exp['start_date'].isoformat()
-                            if exp.get('end_date'):
-                                exp['end_date'] = exp['end_date'].isoformat()
+        #     with col3:
+        #         if st.button("💾 Save as JSON"):
+        #             if resume_data.get('name'):
+        #                 # Convert dates to strings for JSON serialization
+        #                 json_data = resume_data.copy()
+        #                 for exp in json_data.get('experience', []):
+        #                     if exp.get('start_date'):
+        #                         exp['start_date'] = exp['start_date'].isoformat()
+        #                     if exp.get('end_date'):
+        #                         exp['end_date'] = exp['end_date'].isoformat()
                         
-                        for edu in json_data.get('education', []):
-                            if edu.get('graduation_date'):
-                                edu['graduation_date'] = edu['graduation_date'].isoformat()
+        #                 for edu in json_data.get('education', []):
+        #                     if edu.get('graduation_date'):
+        #                         edu['graduation_date'] = edu['graduation_date'].isoformat()
                         
-                        # Create download link for JSON
-                        json_str = json.dumps(json_data, indent=2)
-                        b64 = base64.b64encode(json_str.encode()).decode()
-                        href = f'<a href="data:file/json;base64,{b64}" download="{resume_data["name"].replace(" ", "_")}_resume.json">Download JSON</a>'
-                        st.markdown(href, unsafe_allow_html=True)
-                        st.success("✅ JSON file ready for download!")
+        #                 # Create download link for JSON
+        #                 json_str = json.dumps(json_data, indent=2)
+        #                 b64 = base64.b64encode(json_str.encode()).decode()
+        #                 href = f'<a href="data:file/json;base64,{b64}" download="{resume_data["name"].replace(" ", "_")}_resume.json">Download JSON</a>'
+        #                 st.markdown(href, unsafe_allow_html=True)
+        #                 st.success("✅ JSON file ready for download!")
         
-        elif builder_mode == "Load Template":
-            st.subheader("📋 Resume Templates")
+        # elif builder_mode == "Load Template":
+        #     st.subheader("📋 Resume Templates")
             
-            template_option = st.selectbox(
-                "Choose a template:",
-                ["Software Engineer", "Data Scientist", "Product Manager", "Marketing Specialist", "Custom"]
-            )
+        #     template_option = st.selectbox(
+        #         "Choose a template:",
+        #         ["Software Engineer", "Data Scientist", "Product Manager", "Marketing Specialist", "Custom"]
+        #     )
             
-            if template_option != "Custom":
-                # Load template data
-                template_data = resume_builder.load_template(template_option)
-                if template_data:
-                    st.success(f"✅ Loaded {template_option} template!")
+        #     if template_option != "Custom":
+        #         # Load template data
+        #         template_data = resume_builder.load_template(template_option)
+        #         if template_data:
+        #             st.success(f"✅ Loaded {template_option} template!")
                     
-                    # Show template preview
-                    with st.expander("Template Preview", expanded=True):
-                        resume_builder.preview_resume(template_data)
+        #             # Show template preview
+        #             with st.expander("Template Preview", expanded=True):
+        #                 resume_builder.preview_resume(template_data)
                     
-                    # Allow editing
-                    if st.button("✏️ Edit Template"):
-                        st.session_state['template_data'] = template_data
-                        st.rerun()
+        #             # Allow editing
+        #             if st.button("✏️ Edit Template"):
+        #                 st.session_state['template_data'] = template_data
+        #                 st.rerun()
         
-        else:  # Import from JSON
-            st.subheader("📁 Import Resume from JSON")
+        # else:  # Import from JSON
+        #     st.subheader("📁 Import Resume from JSON")
             
-            uploaded_json = st.file_uploader(
-                "Upload JSON file",
-                type=['json'],
-                help="Upload a previously saved resume JSON file"
-            )
+        #     uploaded_json = st.file_uploader(
+        #         "Upload JSON file",
+        #         type=['json'],
+        #         help="Upload a previously saved resume JSON file"
+        #     )
             
-            if uploaded_json:
-                try:
-                    json_content = uploaded_json.read()
-                    resume_data = json.loads(json_content.decode('utf-8'))
+        #     if uploaded_json:
+        #         try:
+        #             json_content = uploaded_json.read()
+        #             resume_data = json.loads(json_content.decode('utf-8'))
                     
-                    # Convert date strings back to date objects
-                    for exp in resume_data.get('experience', []):
-                        if exp.get('start_date'):
-                            exp['start_date'] = datetime.fromisoformat(exp['start_date']).date()
-                        if exp.get('end_date'):
-                            exp['end_date'] = datetime.fromisoformat(exp['end_date']).date()
+        #             # Convert date strings back to date objects
+        #             for exp in resume_data.get('experience', []):
+        #                 if exp.get('start_date'):
+        #                     exp['start_date'] = datetime.fromisoformat(exp['start_date']).date()
+        #                 if exp.get('end_date'):
+        #                     exp['end_date'] = datetime.fromisoformat(exp['end_date']).date()
                     
-                    for edu in resume_data.get('education', []):
-                        if edu.get('graduation_date'):
-                            edu['graduation_date'] = datetime.fromisoformat(edu['graduation_date']).date()
+        #             for edu in resume_data.get('education', []):
+        #                 if edu.get('graduation_date'):
+        #                     edu['graduation_date'] = datetime.fromisoformat(edu['graduation_date']).date()
                     
-                    st.success("✅ JSON file loaded successfully!")
+        #             st.success("✅ JSON file loaded successfully!")
                     
-                    # Show preview
-                    resume_builder.preview_resume(resume_data)
+        #             # Show preview
+        #             resume_builder.preview_resume(resume_data)
                     
-                    # Generate PDF option
-                    if st.button("📄 Generate PDF from Imported Data", type="primary"):
-                        try:
-                            pdf_content = resume_builder.generate_pdf(resume_data)
-                            filename = f"{resume_data.get('name', 'resume')}_resume.pdf"
+        #             # Generate PDF option
+        #             if st.button("📄 Generate PDF from Imported Data", type="primary"):
+        #                 try:
+        #                     pdf_content = resume_builder.generate_pdf(resume_data)
+        #                     filename = f"{resume_data.get('name', 'resume')}_resume.pdf"
                             
-                            download_link = resume_builder.get_pdf_download_link(pdf_content, filename)
-                            st.markdown(download_link, unsafe_allow_html=True)
+        #                     download_link = resume_builder.get_pdf_download_link(pdf_content, filename)
+        #                     st.markdown(download_link, unsafe_allow_html=True)
                             
-                            st.success(f"✅ PDF generated successfully!")
-                        except Exception as e:
-                            st.error(f"❌ Error generating PDF: {str(e)}")
+        #                     st.success(f"✅ PDF generated successfully!")
+        #                 except Exception as e:
+        #                     st.error(f"❌ Error generating PDF: {str(e)}")
                 
-                except Exception as e:
-                    st.error(f"❌ Error loading JSON file: {str(e)}")
+        #         except Exception as e:
+        #             st.error(f"❌ Error loading JSON file: {str(e)}")
 
 if __name__ == "__main__":
     try:
