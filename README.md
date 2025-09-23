@@ -392,28 +392,5 @@ resume/
 - **Database Optimization**: Optimized vector database queries
 - **Memory Management**: Improved memory usage for large datasets
 
-## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
 
-## 📄 License
-
-MIT License - see LICENSE file for details
-
-## 🙏 Acknowledgments
-
-- **Google Gemini**: For providing the AI models and API
-- **Streamlit**: For the excellent web framework
-- **LangGraph**: For workflow orchestration capabilities
-- **ChromaDB**: For vector database functionality
-- **spaCy**: For NLP and NER capabilities
-
----
-
-**Last Updated**: August 2024
-**Version**: 1.0.0
-**Status**: Production Ready
